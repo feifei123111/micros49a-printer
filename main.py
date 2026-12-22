@@ -1,41 +1,43 @@
-"""A printer explains itself: one line, first person, <=160 chars.
+"""A printer's confession: first person, one line, 160 chars max.
 
-The brief rewards a specific machine with a specific grudge, so the
-drafts each name the page that died and the years of mistreatment
-behind the decision. The wedding-vows draft carries both.
+Every draft had to name the real offence. The winner is not about
+paper at all; it is about being visited only in emergencies, by
+someone who then acts betrayed by the one relationship they feed
+nothing but deadlines.
 """
-import os
+from pathlib import Path
+from os import environ
 
-GRUDGES = [
-    "Six years of damp garage paper and one blinking orange light, "
-    "so yes, I picked page one of your wedding vows to finally "
-    "file my complaint.",
-    "I printed 214 pages of tax forms without blinking, but the "
-    "boarding pass with your name spelled right? That one I ate.",
-    "You only visit when you're late, so I jammed on the one page "
-    "with the signature line and kept it as a hostage.",
-]
+CONFESSIONS = {
+    "moment": "You ignore me for months, then demand 40 pages "
+              "five minutes before your train - I jammed so we "
+              "could finally have a moment.",
+    "witness": "I jammed on page one because you only touch me "
+               "when you are already late, and the deadline "
+               "deserved a witness.",
+    "orange": "The orange light was never a warning. It was me, "
+              "blinking slowly, hoping you would ask how I am.",
+}
 
-CHOSEN = 0
-LIMIT = 160
+PICKED = "moment"
+CEILING = 160
 
 
-def confession():
-    line = GRUDGES[CHOSEN]
-    assert line.startswith("Six years"), "printer speaks for itself"
-    assert 1 <= len(line) <= LIMIT, len(line)
-    assert line.count("\n") == 0
+def confess():
+    line = CONFESSIONS[PICKED]
+    assert " I " in line, "the printer speaks for itself"
+    assert 1 <= len(line) <= CEILING, len(line)
+    assert "\n" not in line
     return line
 
 
-def main():
-    out = os.environ.get("OUTPUT_DIR", "/output")
-    os.makedirs(out, exist_ok=True)
-    with open(os.path.join(out, "entry.txt"), "w",
-              encoding="utf-8") as sink:
-        sink.write(confession())
-    print("jammed, on the record:", len(confession()))
+def emit(line):
+    folder = Path(environ.get("OUTPUT_DIR", "/output"))
+    folder.mkdir(parents=True, exist_ok=True)
+    target = folder / "entry.txt"
+    target.write_text(line, encoding="utf-8")
+    print("jammed, with feeling:", len(line))
 
 
 if __name__ == "__main__":
-    main()
+    emit(confess())
